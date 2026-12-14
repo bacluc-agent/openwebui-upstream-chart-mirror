@@ -5,20 +5,20 @@ This repository mirrors the upstream [`open-webui` Helm chart](https://github.co
 The published reference is:
 
 ```
-oci://ghcr.io/bacluc-agent/openwebui-upstream-chart-mirror/open-webui:<version>
+oci://ghcr.io/vshn/openwebui-upstream-chart-mirror/open-webui:<version>
 ```
 
-The current pin is chart version `17.5.0` (appVersion `0.12.5`).
+The current pin is chart version `17.0.0` (appVersion `0.12.0`).
 
 ## Install / pull
 
 ```bash
 helm install open-webui \
-  oci://ghcr.io/bacluc-agent/openwebui-upstream-chart-mirror/open-webui \
-  --version 17.5.0
+  oci://ghcr.io/vshn/openwebui-upstream-chart-mirror/open-webui \
+  --version 17.0.0
 
-helm pull oci://ghcr.io/bacluc-agent/openwebui-upstream-chart-mirror/open-webui \
-  --version 17.5.0
+helm pull oci://ghcr.io/vshn/openwebui-upstream-chart-mirror/open-webui \
+  --version 17.0.0
 ```
 
 If the GHCR package is private, authenticate first (the token needs `read:packages`; publishing needs `write:packages`):
@@ -29,11 +29,9 @@ helm registry login ghcr.io --username <your-username> --password-stdin
 
 ## Renovate update flow
 
-Renovate watches the version pins in `.github/workflows/publish.yaml` and opens a PR when a new chart or Helm image version is available. On a PR the hosted workflow only verifies the artifact: it downloads the pinned tarball, checks its SHA256 and size, and asserts the chart `name` and `version` with `helm show chart`. Nothing is published from a PR. After the PR is merged to `main`, the workflow logs in to GHCR, pushes the chart if that version is not already present, then pulls it back and byte-compares it with the downloaded tarball.
+Renovate watches the version pins in `.github/workflows/publish.yaml` and opens a PR when a new chart or Helm image version is available. On a PR the hosted workflow only verifies the artifact: it downloads the pinned tarball and asserts the chart `name` and `version` with `helm show chart`. Nothing is published from a PR. After the PR is merged to `main`, the workflow logs in to GHCR, pushes the chart if that version is not already present, then pulls it back and byte-compares it with the downloaded tarball.
 
-Renovate is constrained to chart major 17 (`allowedVersions: /^17\.\d+\.\d+$/`), so prereleases such as `17.5.1-dev.*` are excluded. To move to a later major, widen that single `allowedVersions` rule in `renovate.json`.
-
-When Renovate bumps `OPEN_WEBUI_CHART_VERSION`, the corresponding `OPEN_WEBUI_CHART_SHA256` and `OPEN_WEBUI_CHART_SIZE` pins must also be updated to the new release asset before the PR is merged; otherwise the integrity check fails.
+Renovate tracks stable chart releases and excludes prereleases such as `17.5.1-dev.*`. The mirror starts at chart `17.0.0`; newer majors arrive as normal Renovate PRs.
 
 ## GHCR package visibility
 

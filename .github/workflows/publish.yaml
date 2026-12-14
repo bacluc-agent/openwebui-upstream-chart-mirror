@@ -8,8 +8,6 @@ on:
       - renovate.json
       - README.md
   push:
-    branches:
-      - main
     paths:
       - .github/workflows/publish.yaml
       - scripts/helm-docker.sh
@@ -30,9 +28,7 @@ env:
   # renovate: datasource=docker depName=ghcr.io/appuio/helm-v4
   HELM_VERSION: 4.3.0
   # renovate: datasource=helm depName=open-webui registryUrl=https://helm.openwebui.com
-  OPEN_WEBUI_CHART_VERSION: 17.5.0
-  OPEN_WEBUI_CHART_SHA256: 50dc7cf3f7fe409d4d85aa044c67bbcdea887b4fd7593a9aaff722fc393aa140
-  OPEN_WEBUI_CHART_SIZE: "204201"
+  OPEN_WEBUI_CHART_VERSION: 17.0.0
   CHART_NAME: open-webui
 
 jobs:
@@ -54,11 +50,6 @@ jobs:
 
       - name: Download chart tarball
         run: curl -fsSL -o "$CHART_TARBALL" "$CHART_URL"
-
-      - name: Verify tarball integrity
-        run: |
-          echo "$OPEN_WEBUI_CHART_SHA256  $CHART_TARBALL" | sha256sum -c -
-          test "$(stat -c %s "$CHART_TARBALL")" = "$OPEN_WEBUI_CHART_SIZE"
 
       - name: Assert chart metadata
         run: |

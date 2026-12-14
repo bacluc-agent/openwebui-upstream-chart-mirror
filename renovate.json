@@ -22,8 +22,7 @@
       "matchDepNames": ["open-webui"],
       "matchDatasources": ["helm"],
       "ignoreUnstable": true,
-      "minimumReleaseAge": null,
-      "allowedVersions": "/^17\\.\\d+\\.\\d+$/"
+      "minimumReleaseAge": null
     }
   ]
 }
