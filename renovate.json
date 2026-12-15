@@ -3,7 +3,7 @@
   "customManagers": [
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/publish\\.yaml$/"],
+      "managerFilePatterns": [".github/workflows/publish.yaml"],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) registryUrl=(?<registryUrl>\\S+)\\s+OPEN_WEBUI_CHART_VERSION: (?<currentValue>\\S+)"
       ],
@@ -11,7 +11,7 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/publish\\.yaml$/"],
+      "managerFilePatterns": [".github/workflows/publish.yaml"],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>docker) depName=(?<depName>\\S+)\\s+HELM_VERSION: (?<currentValue>\\S+)"
       ]
