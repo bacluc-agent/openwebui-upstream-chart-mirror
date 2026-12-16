@@ -5,7 +5,7 @@ This repository mirrors the upstream [`open-webui` Helm chart](https://github.co
 The published reference is:
 
 ```
-oci://ghcr.io/vshn/openwebui-upstream-chart-mirror/open-webui:<version>
+oci://ghcr.io/bacluc-agent/openwebui-upstream-chart-mirror/open-webui:<version>
 ```
 
 The current pin is chart version `17.0.0` (appVersion `0.12.0`).
@@ -14,10 +14,10 @@ The current pin is chart version `17.0.0` (appVersion `0.12.0`).
 
 ```bash
 helm install open-webui \
-  oci://ghcr.io/vshn/openwebui-upstream-chart-mirror/open-webui \
+  oci://ghcr.io/bacluc-agent/openwebui-upstream-chart-mirror/open-webui \
   --version 17.0.0
 
-helm pull oci://ghcr.io/vshn/openwebui-upstream-chart-mirror/open-webui \
+helm pull oci://ghcr.io/bacluc-agent/openwebui-upstream-chart-mirror/open-webui \
   --version 17.0.0
 ```
 
