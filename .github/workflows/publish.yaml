@@ -1,0 +1,86 @@
+name: Publish Open WebUI Helm Chart
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/publish.yaml
+      - scripts/helm-docker.sh
+      - renovate.json
+      - README.md
+  push:
+    paths:
+      - .github/workflows/publish.yaml
+      - scripts/helm-docker.sh
+      - renovate.json
+      - README.md
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  HELM_IMAGE: ghcr.io/appuio/helm-v4
+  # renovate: datasource=docker depName=ghcr.io/appuio/helm-v4
+  HELM_VERSION: 4.3.0
+  # renovate: datasource=helm depName=open-webui registryUrl=https://helm.openwebui.com
+  OPEN_WEBUI_CHART_VERSION: 17.0.0
+  CHART_NAME: open-webui
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Prepare helm registry config
+        run: |
+          mkdir -p "$HOME/.config/helm/registry"
+          printf '{}\n' > "$HOME/.config/helm/registry/config.json"
+
+      - name: Resolve artifact names
+        run: |
+          echo "CHART_TARBALL=open-webui-${OPEN_WEBUI_CHART_VERSION}.tgz" >> "$GITHUB_ENV"
+          echo "CHART_URL=https://github.com/open-webui/helm-charts/releases/download/open-webui-${OPEN_WEBUI_CHART_VERSION}/open-webui-${OPEN_WEBUI_CHART_VERSION}.tgz" >> "$GITHUB_ENV"
+
+      - name: Download chart tarball
+        run: curl -fsSL -o "$CHART_TARBALL" "$CHART_URL"
+
+      - name: Assert chart metadata
+        run: |
+          scripts/helm-docker.sh show chart "./$CHART_TARBALL" > /tmp/chart.yaml
+          grep -Eq '^name: open-webui$' /tmp/chart.yaml
+          grep -Eq "^version: ${OPEN_WEBUI_CHART_VERSION}$" /tmp/chart.yaml
+
+      - name: Log in to GHCR
+        if: github.ref == 'refs/heads/main'
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GHCR_TOKEN" | scripts/helm-docker.sh registry login ghcr.io --username "$GHCR_USER" --password-stdin
+
+      - name: Push chart if version absent
+        if: github.ref == 'refs/heads/main'
+        run: |
+          REPO_LOWER="${GITHUB_REPOSITORY,,}"
+          OCI_REF="oci://ghcr.io/$REPO_LOWER"
+          if scripts/helm-docker.sh show chart "$OCI_REF/$CHART_NAME" --version "$OPEN_WEBUI_CHART_VERSION" >/dev/null 2>&1; then
+            echo "Chart $CHART_NAME:$OPEN_WEBUI_CHART_VERSION already present; skipping push."
+          else
+            scripts/helm-docker.sh push "$CHART_TARBALL" "$OCI_REF"
+          fi
+
+      - name: Pull back and byte-compare
+        if: github.ref == 'refs/heads/main'
+        run: |
+          REPO_LOWER="${GITHUB_REPOSITORY,,}"
+          OCI_REF="oci://ghcr.io/$REPO_LOWER"
+          mkdir -p pulled
+          scripts/helm-docker.sh pull "$OCI_REF/$CHART_NAME" --version "$OPEN_WEBUI_CHART_VERSION" -d pulled
+          cmp -s "$CHART_TARBALL" "pulled/$CHART_NAME-$OPEN_WEBUI_CHART_VERSION.tgz"
+          sha256sum "$CHART_TARBALL" "pulled/$CHART_NAME-$OPEN_WEBUI_CHART_VERSION.tgz"
